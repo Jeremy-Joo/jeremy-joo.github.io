@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import Button from '../../components/Button.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import ProjectPreview from '../../components/ProjectPreview.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, type Project } from '../../utils/data-utils';
+
+export async function getStaticPaths() {
+    const projects = await getProjects();
+    return projects.map((project, index) => ({
+        params: { id: project.id },
+        props: { project, others: [projects[index - 1], projects[index + 1]].filter(Boolean) }
+    }));
+}
+
+type Props = { project: Project; others: Project[] };
+
+const { project, others } = Astro.props;
+const { title, summary, tags, startDate, updatedDate, links } = project.data;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={title} description={summary} pageType="article" showHeader={false}>
+    <article class="mb-16 sm:mb-24">
+        <header class="mb-10">
+            {project.collection === 'drafts' && <p class="border-main mb-6 border border-dashed px-4 py-2 text-sm">미리보기입니다. 이 PC에서만 보입니다.</p>}
+            <h1 class="font-serif text-3xl leading-tight font-medium sm:text-5xl sm:leading-tight">{title}</h1>
+            <p class="mt-4 leading-relaxed sm:text-lg">{summary}</p>
+            <dl class="border-main mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-t border-dashed pt-4 text-sm">
+                {tags.length > 0 && <><dt>기술</dt><dd>{tags.join(' · ')}</dd></>}
+                {startDate && <><dt>시작</dt><dd><FormattedDate date={startDate} /></dd></>}
+                <dt>업데이트</dt><dd><FormattedDate date={updatedDate} /></dd>
+            </dl>
+            {links.length > 0 && <div class="mt-6 flex flex-wrap gap-4">{links.map((l) => <Button href={l.href}>{l.text}</Button>)}</div>}
+        </header>
+        <div class="prose sm:prose-lg max-w-none">
+            <Content />
+        </div>
+    </article>
+    {others.length > 0 && (
+        <div class="my-16 sm:my-24">
+            <h2 class="mb-10 font-serif text-xl sm:text-2xl">다른 프로젝트</h2>
+            {others.map((p) => <ProjectPreview project={p} class="mb-10 sm:mb-12" headingLevel="h3" />)}
+        </div>
+    )}
+</BaseLayout>
