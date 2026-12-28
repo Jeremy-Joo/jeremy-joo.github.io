@@ -12,6 +12,9 @@ tags:
 startDate: 2026-11-20
 updatedDate: 2026-12-11
 featured: false
+links:
+  - text: 사이트 열기
+    href: https://web-programming-study.jeremio.workers.dev
 ---
 
 과목을 고르면 강의를 읽고 코드의 출력을 예상해 본 뒤 확인 문제까지 풀 수 있는 웹사이트입니다. 현재 40과목 340강이 있습니다. C와 C++, 알고리즘, 설계 같은 과목 옆에 PLC, 모션 제어, 장비 통신, OpenCV처럼 설비를 다루는 과목이 함께 있습니다.
