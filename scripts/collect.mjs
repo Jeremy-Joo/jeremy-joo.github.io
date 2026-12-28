@@ -139,13 +139,32 @@ for (const entry of config.roots) {
     }
 }
 
-const result = { written: [], removed: [], denied: [], blocked: [], style: [] };
+// 같은 원격 저장소를 다른 이름으로 한 번 더 받아 둔 폴더는 건너뛴다. 저장소 이름과 같은 폴더가 원본이다.
+const originOf = (dir) => {
+    try {
+        return git(dir, 'remote', 'get-url', 'origin').toString().trim().replace(/\/$|\.git$/g, '').toLowerCase();
+    } catch {
+        return '';
+    }
+};
+const origins = new Map([...repos].map(([name, dir]) => [name, originOf(dir)]));
+const isCopy = (name) => {
+    const url = origins.get(name);
+    return !!url && [...origins].some(([n, u]) => n !== name && u === url && u.endsWith(`/${n.toLowerCase()}`));
+};
+
+const result = { written: [], removed: [], denied: [], copies: [], blocked: [], style: [] };
 const ids = new Set();
 for (const [name, dir] of repos) {
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const drop = () => remove(id) && result.removed.push(name);
     if (isDenied(name)) {
         if (fs.existsSync(path.join(dir, 'PORTFOLIO.md'))) result.denied.push(name);
+        drop();
+        continue;
+    }
+    if (isCopy(name)) {
+        if (fs.existsSync(path.join(dir, 'PORTFOLIO.md'))) result.copies.push(name);
         drop();
         continue;
     }
@@ -180,6 +199,7 @@ console.log(`저장소 ${repos.size}개 확인`);
 line(publishMode ? '공개' : '미리보기', result.written);
 line('내림', result.removed);
 line('제외 목록이라 건너뜀', result.denied);
+line('같은 저장소의 복사본이라 건너뜀', result.copies);
 for (const n of result.style) console.log(`글투 확인 - ${n}`);
 for (const b of result.blocked) console.error(`막음 - ${b}`);
 process.exit(result.blocked.length ? 1 : 0);
