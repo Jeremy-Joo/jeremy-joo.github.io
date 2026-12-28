@@ -7,8 +7,7 @@ const siteConfig: SiteConfig = {
     description: 'JINHO JOO가 만든 윈도우 프로그램과 파이썬 도구, 웹사이트',
     headerNavLinks: [
         { text: '홈', href: '/' },
-        { text: '프로젝트', href: '/projects/' },
-        { text: '소개', href: '/about/' }
+        { text: '프로젝트', href: '/projects/' }
     ],
     footerNavLinks: [],
     socialLinks: [
