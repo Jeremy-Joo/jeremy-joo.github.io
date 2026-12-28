@@ -1,0 +1,18 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import ProjectList from '../../components/ProjectList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCategories } from '../../utils/data-utils';
+
+export async function getStaticPaths() {
+    return (await getCategories()).map((group) => ({ params: { id: group.category.id }, props: group }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { category, projects } = Astro.props;
+---
+
+<BaseLayout title={category.text}>
+    <ProjectList title={category.text} projects={projects} />
+</BaseLayout>

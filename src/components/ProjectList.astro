@@ -1,0 +1,12 @@
+---
+import type { Project } from '../utils/data-utils';
+import ProjectCard from './ProjectCard.astro';
+
+type Props = { title: string; projects: Project[] };
+
+const { title, projects } = Astro.props;
+---
+
+<div class="panel list-head"><h1>{title}</h1><span>{projects.length}개</span></div>
+{projects.length === 0 && <p class="panel list-head">아직 공개한 프로젝트가 없습니다.</p>}
+{projects.map((project) => <ProjectCard project={project} />)}

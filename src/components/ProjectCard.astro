@@ -1,0 +1,25 @@
+---
+import { categoryOf, iconOf } from '../data/categories';
+import type { Project } from '../utils/data-utils';
+import FormattedDate from './FormattedDate.astro';
+import Icon from './Icon.astro';
+
+type Props = { project: Project; headingLevel?: 'h2' | 'h3' };
+
+const { project, headingLevel: Title = 'h2' } = Astro.props;
+const { title, summary, tags, updatedDate } = project.data;
+const category = categoryOf(project);
+---
+
+<a class="panel card" href={`/projects/${project.id}/`}>
+    <span class:list={['tile', category.id]}><span><Icon name={iconOf(project)} /></span></span>
+    <div class="card-body">
+        <Title class="card-title">{title}{project.collection === 'drafts' && <span class="badge">미리보기</span>}</Title>
+        <p class="card-summary">{summary}</p>
+        {tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+        <p class="meta">
+            <span><Icon name="folder" />{category.text}</span>
+            <span><Icon name="calendar" /><FormattedDate date={updatedDate} /></span>
+        </p>
+    </div>
+</a>

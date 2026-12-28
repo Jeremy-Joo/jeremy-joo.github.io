@@ -1,33 +1,34 @@
 ---
 import siteConfig from '../data/site-config';
-import CustomImage from './CustomImage.astro';
+import { getCategories } from '../utils/data-utils';
+import Icon from './Icon.astro';
 
-const titleClass = 'text-theme-foreground font-serif text-2xl leading-tight font-medium sm:text-3xl';
+const links = [{ text: '홈', href: '/' }, ...(await getCategories()).map(({ category }) => ({ text: category.text, href: `/category/${category.id}/` }))];
+const { pathname } = Astro.url;
 ---
 
-<header class="mx-auto mb-12 flex w-full max-w-3xl items-center gap-4 sm:mb-16">
-    {siteConfig.avatar?.src && (
-        <a href="/">
-            <CustomImage
-                class="aspect-square w-16 rounded-full object-cover sm:w-20"
-                {...siteConfig.avatar}
-                loading="eager"
-                fetchpriority="high"
-                width={80}
-                height={80}
-                widths={[80, 160]}
-                sizes="80px"
-            />
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/">
+            <span class="brand-title">{siteConfig.title}</span>
+            <span class="brand-sub">{siteConfig.subtitle}</span>
         </a>
-    )}
-    <div class="grow">
-        {siteConfig.avatar?.src ? (
-            <p class={titleClass}>{siteConfig.title}</p>
-        ) : (
-            <a class={titleClass} href="/">
-                {siteConfig.title}
-            </a>
-        )}
-        {siteConfig.subtitle && <p class="text-sm leading-tight">{siteConfig.subtitle}</p>}
+        <nav class="topnav" aria-label="주 메뉴">
+            {links.map((l) => <a href={l.href} aria-current={pathname === l.href ? 'page' : undefined}>{l.text}</a>)}
+        </nav>
+        <button id="theme-toggle" class="round-btn" type="button" aria-label="밝은 화면과 어두운 화면 전환">
+            <Icon name="sun" class="only-dark" />
+            <Icon name="moon" class="only-light" />
+        </button>
+        <button id="menu-toggle" class="round-btn" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="sidebar"><Icon name="menu" /></button>
     </div>
 </header>
+
+<script>
+    document.addEventListener('astro:page-load', () => {
+        const button = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        if (!button || !sidebar) return;
+        button.onclick = () => button.setAttribute('aria-expanded', String(sidebar.classList.toggle('open')));
+    });
+</script>

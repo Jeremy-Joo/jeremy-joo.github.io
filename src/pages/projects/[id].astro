@@ -1,8 +1,9 @@
 ---
 import { render } from 'astro:content';
-import Button from '../../components/Button.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import ProjectPreview from '../../components/ProjectPreview.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { categoryOf, iconOf } from '../../data/categories';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects, type Project } from '../../utils/data-utils';
 
@@ -18,30 +19,37 @@ type Props = { project: Project; others: Project[] };
 
 const { project, others } = Astro.props;
 const { title, summary, tags, startDate, updatedDate, links } = project.data;
+const category = categoryOf(project);
 const { Content } = await render(project);
 ---
 
-<BaseLayout title={title} description={summary} pageType="article" showHeader={false}>
-    <article class="mb-16 sm:mb-24">
-        <header class="mb-10">
-            {project.collection === 'drafts' && <p class="border-main mb-6 border border-dashed px-4 py-2 text-sm">미리보기입니다. 이 PC에서만 보입니다.</p>}
-            <h1 class="font-serif text-3xl leading-tight font-medium sm:text-5xl sm:leading-tight">{title}</h1>
-            <p class="mt-4 leading-relaxed sm:text-lg">{summary}</p>
-            <dl class="border-main mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-t border-dashed pt-4 text-sm">
-                {tags.length > 0 && <><dt>기술</dt><dd>{tags.join(' · ')}</dd></>}
-                {startDate && <><dt>시작</dt><dd><FormattedDate date={startDate} /></dd></>}
-                <dt>업데이트</dt><dd><FormattedDate date={updatedDate} /></dd>
-            </dl>
-            {links.length > 0 && <div class="mt-6 flex flex-wrap gap-4">{links.map((l) => <Button href={l.href}>{l.text}</Button>)}</div>}
+<BaseLayout title={title} description={summary} pageType="article">
+    <article class="panel article">
+        <header>
+            {project.collection === 'drafts' && <p class="draft-note">미리보기입니다. 이 PC에서만 보입니다.</p>}
+            <div class="article-head">
+                <span class:list={['tile', category.id]}><span><Icon name={iconOf(project)} /></span></span>
+                <div>
+                    <h1>{title}</h1>
+                    <p class="card-summary">{summary}</p>
+                </div>
+            </div>
+            {tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+            <p class="meta">
+                <span><Icon name="folder" /><a href={`/category/${category.id}/`}>{category.text}</a></span>
+                {startDate && <span><Icon name="calendar" />시작 <FormattedDate date={startDate} /></span>}
+                <span><Icon name="calendar" />업데이트 <FormattedDate date={updatedDate} /></span>
+            </p>
+            {links.length > 0 && <p class="actions">{links.map((l) => <a class="btn" href={l.href} target="_blank" rel="noopener noreferrer">{l.text}<Icon name="external" /></a>)}</p>}
         </header>
-        <div class="prose sm:prose-lg max-w-none">
+        <div class="prose max-w-none">
             <Content />
         </div>
     </article>
     {others.length > 0 && (
-        <div class="my-16 sm:my-24">
-            <h2 class="mb-10 font-serif text-xl sm:text-2xl">다른 프로젝트</h2>
-            {others.map((p) => <ProjectPreview project={p} class="mb-10 sm:mb-12" headingLevel="h3" />)}
-        </div>
+        <section class="others">
+            <h2>다른 프로젝트</h2>
+            {others.map((p) => <ProjectCard project={p} headingLevel="h3" />)}
+        </section>
     )}
 </BaseLayout>

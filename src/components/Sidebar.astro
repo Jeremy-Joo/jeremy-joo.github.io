@@ -1,0 +1,28 @@
+---
+import siteConfig from '../data/site-config';
+import { getCategories } from '../utils/data-utils';
+import Icon from './Icon.astro';
+
+const groups = await getCategories();
+const { pathname } = Astro.url;
+---
+
+<nav id="sidebar" class="panel sidebar" aria-label="프로젝트 목록">
+    {groups.map(({ category, projects }) => (
+        <section>
+            <a class="group-title" href={`/category/${category.id}/`}><span class="group-icon"><Icon name={category.icon} /></span>{category.text}</a>
+            <ul>
+                {projects.map((p) => {
+                    const href = `/projects/${p.id}/`;
+                    return <li><a href={href} title={p.data.title} aria-current={pathname === href ? 'page' : undefined}><span>{p.data.title}</span></a></li>;
+                })}
+            </ul>
+        </section>
+    ))}
+    <section>
+        <p class="group-title"><span class="group-icon"><Icon name="link" /></span>링크</p>
+        <ul>
+            {siteConfig.socialLinks.map((l) => <li><a href={l.href} target="_blank" rel="noopener noreferrer"><span>{l.text}</span><Icon name="external" /></a></li>)}
+        </ul>
+    </section>
+</nav>

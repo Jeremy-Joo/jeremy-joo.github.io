@@ -1,57 +1,23 @@
+// 어두운 화면이 기본이고, 방문자가 바꾼 값은 브라우저에 저장한다.
 (function () {
-    const root = document.documentElement;
-
-    function getStoredTheme() {
+    function apply() {
+        let theme = null;
         try {
-            return localStorage.getItem('theme');
-        } catch {
-            return null;
-        }
-    }
-
-    function storeTheme(theme) {
-        try {
-            localStorage.setItem('theme', theme);
+            theme = localStorage.getItem('theme');
         } catch {}
+        document.documentElement.classList.toggle('dark', theme !== 'light');
     }
 
-    function getSystemTheme() {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return 'dark';
-        }
-        return 'light';
-    }
-
-    function getActiveTheme() {
-        const stored = getStoredTheme();
-        return stored || getSystemTheme();
-    }
-
-    function applyTheme(theme) {
-        const isDark = theme === 'dark';
-        root.classList.toggle('dark', isDark);
-    }
-
-    function setupThemeToggle() {
+    apply();
+    document.addEventListener('astro:after-swap', apply);
+    document.addEventListener('astro:page-load', () => {
         const button = document.getElementById('theme-toggle');
         if (!button) return;
-
         button.onclick = () => {
-            const isDark = root.classList.toggle('dark');
-            const theme = isDark ? 'dark' : 'light';
-            storeTheme(theme);
+            const dark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('theme', dark ? 'dark' : 'light');
+            } catch {}
         };
-    }
-
-    // Set initial theme
-    applyTheme(getActiveTheme());
-
-    // Attach toggle listener on first load
-    document.addEventListener('astro:page-load', setupThemeToggle);
-
-    // Re-apply theme after navigation
-    document.addEventListener('astro:after-swap', () => {
-        applyTheme(getActiveTheme());
-        setupThemeToggle();
     });
 })();
