@@ -8,6 +8,9 @@ tags:
 startDate: 2026-12-27
 updatedDate: 2026-12-27
 featured: false
+links:
+  - text: GitHub
+    href: https://github.com/Jeremy-Joo/Diablo1Trainer
 ---
 
 아이템 종류와 앞뒤에 붙는 옵션을 고르면 디아블로 1에서 쓰는 아이템 데이터로 만들어 줍니다. 만든 아이템은 저장 파일을 열어 캐릭터의 가방이나 장비 칸에 넣을 수 있습니다. 1996년에 나온 원작과 팬들이 다시 만든 DevilutionX를 지원합니다.

@@ -8,6 +8,9 @@ tags:
 startDate: 2026-07-16
 updatedDate: 2026-08-12
 featured: false
+links:
+  - text: GitHub
+    href: https://github.com/Jeremy-Joo/DeskWidget_WPF
 ---
 
 실행하면 화면 위에 작은 창이 떠서 시각과 날씨를 보여 줍니다. 창은 다른 프로그램보다 항상 앞에 있고 마우스로 끌어 옮길 수 있습니다. 시계는 숫자와 바늘 가운데 고릅니다.

@@ -8,6 +8,9 @@ tags:
 startDate: 2026-07-24
 updatedDate: 2026-12-22
 featured: false
+links:
+  - text: GitHub
+    href: https://github.com/Jeremy-Joo/BookWatch_WPF
 ---
 
 책 이름이나 키워드를 넣으면 Yes24의 검색 결과를 표로 보여 줍니다. 책을 고르면 책소개와 목차, 가격, 전자책이 있는지가 한 화면에 나옵니다. 출판 기간을 정하거나 전자책이 있는 책만 볼 수도 있습니다.
